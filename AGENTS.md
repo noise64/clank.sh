@@ -6,11 +6,184 @@ clank.sh is an AI-native shell targeting `wasm32-wasip2` and native Rust. See `R
 
 ## Build & Test
 
-_To be filled in._
+### Toolchain
+
+The project targets **stable Rust**. The minimum supported Rust version (MSRV) is declared in the workspace `Cargo.toml` via `rust-version` and must be kept current. Nightly features are not used.
+
+Two compile targets are supported:
+
+- `aarch64-apple-darwin` / `x86_64-unknown-linux-gnu` — native binary
+- `wasm32-wasip2` — Golem component
+
+### Building
+
+```sh
+# Native (default target)
+cargo build
+
+# WASM target
+cargo build --target wasm32-wasip2
+```
+
+The workspace `Cargo.toml` defines a `[profile.release]` tuned for binary size on the WASM target (`opt-level = "s"`, `lto = true`, `codegen-units = 1`). Use the default dev profile for development.
+
+### Testing
+
+**Unit tests** live in `src/` in `#[cfg(test)]` modules, co-located with the code they test.
+
+**Integration tests** live in `tests/` at the crate root.
+
+**Doc tests** are expected for public API items. Run separately from unit/integration tests (see nextest note below).
+
+The preferred test runner is **cargo-nextest**, which provides faster parallel execution and cleaner output:
+
+```sh
+# Run all unit and integration tests
+cargo nextest run
+
+# Run doc tests (nextest does not support doc tests; run separately)
+cargo test --doc
+
+# Run tests for a specific crate
+cargo nextest run -p clank-core
+
+# Run the full test suite as CI would
+cargo nextest run --workspace && cargo test --doc --workspace
+```
+
+`cargo test` remains valid and is always supported as a fallback.
+
+### Linting and Formatting
+
+All code must pass the following checks before a commit is considered correct. These are the same checks CI runs:
+
+```sh
+# Format check (does not modify files)
+cargo fmt --check
+
+# Apply formatting
+cargo fmt
+
+# Lint
+cargo clippy --workspace --all-targets -- -D warnings
+
+# Lint for the WASM target
+cargo clippy --workspace --target wasm32-wasip2 -- -D warnings
+```
+
+Clippy is run with `-D warnings` — all warnings are errors. `#[allow(...)]` attributes may be used sparingly where a lint is inapplicable; they must include a comment explaining why.
+
+### CI
+
+CI (GitHub Actions) runs on every push and pull request:
+
+1. `cargo fmt --check`
+2. `cargo clippy --workspace --all-targets -- -D warnings`
+3. `cargo nextest run --workspace`
+4. `cargo test --doc --workspace`
+5. `cargo build --target wasm32-wasip2`
+6. `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings`
+
+All steps must pass on **stable** Rust. A nightly job may run as a non-blocking canary.
 
 ## Code Conventions
 
-_To be filled in._
+### Naming
+
+Follow [RFC 430](https://github.com/rust-lang/rfcs/blob/master/text/0430-finalizing-naming-conventions.md) and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html):
+
+| Item | Convention |
+|---|---|
+| Modules | `snake_case` |
+| Types, Traits, Enum variants | `UpperCamelCase` |
+| Functions, methods, local variables | `snake_case` |
+| Constants and statics | `SCREAMING_SNAKE_CASE` |
+| Type parameters | Concise `UpperCamelCase`, typically single letter: `T`, `E` |
+| Lifetimes | Short lowercase, typically single letter: `'a` |
+| Crate names | `kebab-case` in `Cargo.toml`; do not suffix with `-rs` or `-rust` |
+
+Acronyms count as one word in `UpperCamelCase`: `HttpClient`, not `HTTPClient`; `Uuid`, not `UUID`.
+
+Getter methods omit the `get_` prefix — `fn name(&self)`, not `fn get_name(&self)`. Conversion methods follow `as_` (free, borrowed→borrowed), `to_` (potentially allocating), `into_` (consuming).
+
+### Workspace layout
+
+The repository is a Cargo workspace. The root `Cargo.toml` is a virtual manifest (no `[package]` section). All crates live under `crates/`. Shared metadata (`edition`, `rust-version`, `license`, `authors`) is declared once in `[workspace.package]` and inherited by member crates with `field.workspace = true`. Shared dependencies are declared in `[workspace.dependencies]` and inherited similarly.
+
+Use resolver `"2"` (default for edition 2021) or `"3"` (edition 2024) — whichever matches the chosen edition. Never `"1"`.
+
+### Edition
+
+Use **Rust edition 2024** for all crates. Set `edition = "2024"` in `[workspace.package]`.
+
+### Error handling
+
+- Use `Result<T, E>` for all fallible public APIs. Never panic in library code on recoverable errors.
+- Define error types using [`thiserror`](https://crates.io/crates/thiserror) for library crates.
+- Use [`anyhow`](https://crates.io/crates/anyhow) only in binary crate entry points where context accumulation is more useful than typed errors.
+- Propagate errors with `?`. Avoid `.unwrap()` and `.expect()` outside of tests and provably-infallible cases. When `.expect()` is used outside tests, include a message that explains the invariant, not just what failed.
+
+### `unsafe`
+
+`unsafe` blocks are forbidden unless strictly required by an external API boundary (e.g., FFI). Any `unsafe` block must be accompanied by a `// SAFETY:` comment that explains every invariant the caller is responsible for maintaining. Violations are a hard review blocker.
+
+Declare `#![forbid(unsafe_code)]` at the crate root for any crate that has no legitimate need for unsafe code.
+
+### Documentation
+
+Every public item (`pub` or `pub(crate)`) must have a doc comment (`///`). Doc comments must:
+
+- Begin with a single-sentence summary on the first line.
+- Include an `# Examples` section for non-trivial items, using `?` (not `unwrap`) in example code.
+- Include `# Errors`, `# Panics`, and `# Safety` sections where applicable (see [C-FAILURE](https://rust-lang.github.io/api-guidelines/documentation.html#c-failure)).
+
+Crate-level docs (`//!` in `lib.rs`) must explain what the crate does and include at least one end-to-end example.
+
+### Formatting
+
+Code is formatted with `rustfmt` using the project's `rustfmt.toml` (if present) or stable defaults. No manual formatting overrides — run `cargo fmt` before committing. CI enforces `cargo fmt --check`.
+
+### Lints
+
+The workspace `Cargo.toml` declares a shared lint configuration under `[workspace.lints]`, inherited by all crates via `[lints] workspace = true`. Baseline:
+
+```toml
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+```
+
+Clippy pedantic lints are enabled at warn level. False positives may be silenced with `#[allow(clippy::lint_name)]` at the call site, accompanied by a comment explaining why the lint does not apply. Blanket `#![allow(...)]` at the module or crate level is not permitted.
+
+### Conditional compilation
+
+Target-specific code uses `#[cfg(target_arch = "wasm32")]` and `#[cfg(not(target_arch = "wasm32"))]`. Compile-time seams (e.g., the `HttpClient` trait) are defined in a dedicated module and kept as small as possible. All non-seam code is target-agnostic.
+
+Do not use `#[cfg(target_os = "...")]` to distinguish between native and WASM targets; use `target_arch` or `target_family = "wasm"`.
+
+### Testing conventions
+
+- Unit tests are co-located with the code they test in `#[cfg(test)]` modules within `src/`.
+- Integration tests live in `tests/` at the crate root and test the public API only.
+- Test function names describe the scenario and expected outcome: `fn returns_error_on_empty_input()`, not `fn test1()`.
+- Use `#[should_panic(expected = "...")]` sparingly; prefer `Result`-returning tests with explicit `assert!(matches!(result, Err(...)))`.
+- Doc tests must compile and pass. Use `# use ...` lines for necessary imports rather than omitting them with `ignore`.
+
+### Module structure
+
+Prefer flat module trees. Avoid deeply nested `mod` hierarchies. A module should contain related types and their implementations; split when a module grows beyond roughly 500 lines or has clearly separable responsibilities.
+
+Re-export the public API from the crate root or a top-level `pub mod` so callers import from a stable path, not from internal module paths.
+
+### Dependencies
+
+- Prefer standard library solutions over crates where the standard library solution is not materially inferior.
+- Every new dependency requires a brief justification comment in `Cargo.toml` (`# used for ...`).
+- Avoid crates that pull in large transitive dependency trees without strong justification.
+- Pin dependencies to a minimum version (`"1.2"`, not `"*"`). Use `~` or `=` pinning only when necessary to work around upstream issues, with a comment explaining when the pin can be removed.
 
 ## Development Workflow
 
