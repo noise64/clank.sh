@@ -10,7 +10,10 @@
 //! Readline history, tab completion, and syntax highlighting are out of scope
 //! for this initial implementation and will be added in a future plan.
 
-use std::io::{self, BufRead, IsTerminal, Write};
+use std::{
+    io::{self, BufRead, IsTerminal, Write},
+    sync::{Arc, Mutex},
+};
 
 use anyhow::Context as _;
 use brush_builtins::{BuiltinSet, ShellBuilderExt as _};
@@ -46,10 +49,10 @@ pub async fn run_repl() -> anyhow::Result<u8> {
 
     let source_info = SourceInfo::from("interactive");
 
-    // The transcript records all commands and their output for the session.
-    // It will be promoted to shell-owned state (accessible to builtins) when
-    // the builtin registration layer is in place.
-    let mut transcript = Transcript::new();
+    // The transcript is shared with the `context` builtin via a thread-local
+    // Arc<Mutex<Transcript>>. The builtin reads/mutates it through that handle.
+    let transcript = Arc::new(Mutex::new(Transcript::new()));
+    clank_core::builtins::context::set_transcript(Some(Arc::clone(&transcript)));
 
     let stdin = io::stdin();
     let mut reader = io::BufReader::new(stdin.lock());
@@ -82,26 +85,108 @@ pub async fn run_repl() -> anyhow::Result<u8> {
             continue;
         }
 
-        // Record the command input.
-        transcript.push(Entry::CommandInput {
-            text: trimmed.to_string(),
-        });
-
-        let params = shell.default_exec_params();
-        if let Err(err) = shell.run_string(trimmed, &source_info, &params).await {
-            eprintln!("clank: {err}");
+        // Record the command input before execution.
+        if let Ok(mut t) = transcript.lock() {
+            t.push(Entry::CommandInput {
+                text: trimmed.to_string(),
+            });
         }
 
-        // Record command output as empty for now — full output capture requires
-        // per-command stdout/stderr interception which brush-core does not yet
-        // expose. This will be filled in when the process model is in place.
-        // TODO: capture actual command output once brush-core exposes the hook.
-        transcript.push(Entry::CommandOutput {
-            text: String::new(),
-        });
+        // Execute the command, capturing stdout into a pipe so we can record
+        // it in the transcript while still displaying it to the user.
+        let output_text = run_and_capture(&mut shell, trimmed, &source_info).await;
+
+        // Write captured output to real stdout.
+        if !output_text.is_empty() {
+            print!("{output_text}");
+            io::stdout().flush().context("failed to flush stdout")?;
+        }
+
+        // Record command output.
+        if let Ok(mut t) = transcript.lock() {
+            t.push(Entry::CommandOutput { text: output_text });
+        }
     }
+
+    // Clear the thread-local so it doesn't outlive this REPL session.
+    clank_core::builtins::context::set_transcript(None);
 
     shell.on_exit().await.context("error during shell exit")?;
 
     Ok(shell.last_exit_status())
+}
+
+/// Run a command string, capture stdout into a `String`, and return it.
+///
+/// On native targets, stdout is redirected to an OS pipe so the output can
+/// be stored in the transcript. On `wasm32-wasip2`, `std::io::pipe()` is
+/// not available; the command runs normally with output going to real stdout
+/// and an empty string is returned (transcript output capture is deferred).
+///
+/// Any error from `run_string` is printed to stderr and the loop continues —
+/// consistent with standard interactive shell behaviour.
+async fn run_and_capture(
+    shell: &mut Shell<brush_core::extensions::DefaultShellExtensions>,
+    cmd: &str,
+    source_info: &SourceInfo,
+) -> String {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        run_and_capture_native(shell, cmd, source_info).await
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        // OS pipes are not available on wasm32-wasip2; run without capture.
+        let params = shell.default_exec_params();
+        if let Err(err) = shell.run_string(cmd, source_info, &params).await {
+            eprintln!("clank: {err}");
+        }
+        String::new()
+    }
+}
+
+/// Native implementation: redirect stdout through a pipe, run the command,
+/// then collect and return the captured bytes.
+#[cfg(not(target_arch = "wasm32"))]
+async fn run_and_capture_native(
+    shell: &mut Shell<brush_core::extensions::DefaultShellExtensions>,
+    cmd: &str,
+    source_info: &SourceInfo,
+) -> String {
+    use brush_core::openfiles::{OpenFile, OpenFiles};
+
+    let (pipe_reader, pipe_writer) = match std::io::pipe() {
+        Ok(pair) => pair,
+        Err(err) => {
+            // Fall back to running without capture if pipe creation fails.
+            eprintln!("clank: warning: could not create output pipe: {err}");
+            let params = shell.default_exec_params();
+            if let Err(e) = shell.run_string(cmd, source_info, &params).await {
+                eprintln!("clank: {e}");
+            }
+            return String::new();
+        }
+    };
+
+    let mut params = shell.default_exec_params();
+    params.set_fd(OpenFiles::STDOUT_FD, OpenFile::from(pipe_writer));
+
+    if let Err(err) = shell.run_string(cmd, source_info, &params).await {
+        eprintln!("clank: {err}");
+    }
+
+    // The pipe_writer end is now closed (moved into params, then dropped when
+    // params is dropped after run_string returns). Read all captured output.
+    drop(params);
+    let mut captured = String::new();
+    if let Ok(lines) = std::io::BufReader::new(pipe_reader)
+        .lines()
+        .collect::<Result<Vec<_>, _>>()
+    {
+        captured = lines.join("\n");
+        if !captured.is_empty() {
+            captured.push('\n');
+        }
+    }
+    captured
 }

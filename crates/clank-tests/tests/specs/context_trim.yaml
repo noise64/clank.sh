@@ -1,0 +1,26 @@
+name: "context trim"
+description: "context trim removes the oldest n entries"
+stdin: |
+  echo one
+  echo two
+  context trim 2
+  context show
+expected_stdout: |
+  one
+  two
+  $ echo two
+  two
+  $ context trim 2
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0
+
+targets:
+  # On wasm32-wasip2, stdout capture is not available so CommandOutput is empty.
+  wasm:
+    expected_stdout: |
+      one
+      two
+      $ echo two
+      $ context trim 2
+      $ context show

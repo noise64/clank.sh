@@ -2,6 +2,7 @@
 title: "No `context` builtin exists"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
 ---
 
 # No `context` builtin exists

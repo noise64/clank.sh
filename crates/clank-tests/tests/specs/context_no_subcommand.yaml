@@ -1,0 +1,12 @@
+name: "context no subcommand"
+description: "context with no subcommand exits with code 2 and prints an error"
+stdin: |
+  context
+expected_stdout: ""
+expected_stderr: "context: subcommand required: show|clear|trim|summarize\n"
+expected_exit_code: 2
+
+targets:
+  # WASI 0.2 maps all non-zero exit codes to 1 at the process boundary.
+  wasm:
+    expected_exit_code: 1

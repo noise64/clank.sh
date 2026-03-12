@@ -72,6 +72,17 @@ impl Entry {
         }
     }
 
+    /// Return a short human-readable label for the entry type.
+    #[must_use]
+    pub fn kind_label(&self) -> &'static str {
+        match self {
+            Self::CommandInput { .. } => "input",
+            Self::CommandOutput { .. } => "output",
+            Self::AiResponse { .. } => "ai-response",
+            Self::SummaryBlock { .. } => "summary",
+        }
+    }
+
     /// Approximate token count for this entry (4 chars ≈ 1 token).
     ///
     /// This is a rough estimate used for budget tracking. It will be replaced
@@ -155,5 +166,19 @@ impl Transcript {
     #[must_use]
     pub fn token_count_approx(&self) -> usize {
         self.entries.iter().map(Entry::token_count_approx).sum()
+    }
+
+    /// Replace the oldest `n` entries with a pre-computed summary block.
+    ///
+    /// This is the compaction primitive. The caller is responsible for
+    /// generating the summary text (e.g. via `ask`).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `n > self.len()`. Callers must guard against this.
+    pub fn compact(&mut self, n: usize, summary: String) {
+        self.trim(n);
+        self.entries
+            .push_front(Entry::SummaryBlock { text: summary });
     }
 }

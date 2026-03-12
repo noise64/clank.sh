@@ -1,0 +1,22 @@
+name: "context summarize"
+description: "context summarize prints a structural summary of the transcript"
+stdin: |
+  echo hello
+  context summarize
+expected_stdout: |
+  hello
+  Transcript: 3 entries (~10 tokens)
+    2 command inputs
+    1 command outputs
+expected_stderr: ""
+expected_exit_code: 0
+
+targets:
+  # On wasm32-wasip2, stdout capture is not available so CommandOutput text is
+  # empty, resulting in a lower token count.
+  wasm:
+    expected_stdout: |
+      hello
+      Transcript: 3 entries (~8 tokens)
+        2 command inputs
+        1 command outputs

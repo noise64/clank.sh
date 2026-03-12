@@ -15,6 +15,7 @@
 //!
 //! No other changes are required.
 
+pub mod context;
 mod version;
 
 use brush_core::builtins::{Registration, simple_builtin};
@@ -36,8 +37,14 @@ use brush_core::builtins::{Registration, simple_builtin};
 /// ```
 #[must_use]
 pub fn clank_builtins<SE: brush_core::ShellExtensions>() -> Vec<(String, Registration<SE>)> {
-    vec![(
-        "clank-version".into(),
-        simple_builtin::<version::ClankVersionCommand, SE>(),
-    )]
+    vec![
+        (
+            "context".into(),
+            simple_builtin::<context::ContextCommand, SE>(),
+        ),
+        (
+            "clank-version".into(),
+            simple_builtin::<version::ClankVersionCommand, SE>(),
+        ),
+    ]
 }
