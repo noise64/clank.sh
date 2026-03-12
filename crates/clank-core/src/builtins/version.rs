@@ -25,7 +25,7 @@ impl builtins::SimpleCommand for ClankVersionCommand {
             }
             builtins::ContentType::ShortUsage => Ok(format!("{name}: {name}")),
             builtins::ContentType::DetailedHelp => Ok(format!(
-                "Print the version of the running clank shell.\n\nUsage: {name}"
+                "Print the version of the running clank shell.\n\nUsage: {name}\n"
             )),
             builtins::ContentType::ManPage => {
                 error::unimp("man page not yet implemented for clank-version")
