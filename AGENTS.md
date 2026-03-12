@@ -59,16 +59,16 @@ The preferred test runner is **cargo-test-r**, the native runner for the `test-r
 cargo install cargo-test-r --locked
 
 # Run all unit and integration tests
-cargo test-r run
+cargo-test-r run
 
 # Run doc tests (test-r does not support doc tests; run separately)
 cargo test --doc
 
 # Run tests for a specific crate
-cargo test-r run -p clank-core
+cargo-test-r run -p clank-core
 
 # Run the full test suite as CI would
-cargo test-r run --workspace && cargo test --doc --workspace
+cargo-test-r run --workspace && cargo test --doc --workspace
 ```
 
 `cargo test` remains valid and is always supported as a fallback.
@@ -101,7 +101,7 @@ CI (GitHub Actions) runs on every push and pull request:
 2. `cargo clippy --workspace --all-targets -- -D warnings`
 3. `cargo build --target wasm32-wasip2` — must precede tests so the WASM binary exists for wasmtime tests
 4. `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings`
-5. `cargo test-r run --workspace` — runs native and WASM goldenfile tests (wasmtime installed in CI)
+5. `cargo-test-r run --workspace` — runs native and WASM goldenfile tests (wasmtime installed in CI)
 6. `cargo test --doc --workspace`
 
 All steps must pass on **stable** Rust. A nightly job may run as a non-blocking canary.

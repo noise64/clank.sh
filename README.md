@@ -39,7 +39,7 @@ cargo build --target wasm32-wasip2       # WASM component
 cargo build --target wasm32-wasip2
 
 # Run all tests (native + WASM goldenfile tests via wasmtime)
-cargo test-r run --workspace
+cargo-test-r run --workspace
 
 # Run doc tests (separate — test-r does not support doctests)
 cargo test --doc --workspace
@@ -49,7 +49,7 @@ cargo fmt --check && \
 cargo clippy --workspace --all-targets -- -D warnings && \
 cargo build --target wasm32-wasip2 && \
 cargo clippy --workspace --target wasm32-wasip2 -- -D warnings && \
-cargo test-r run --workspace && \
+cargo-test-r run --workspace && \
 cargo test --doc --workspace
 ```
 
