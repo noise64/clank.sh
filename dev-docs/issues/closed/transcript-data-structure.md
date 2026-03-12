@@ -2,6 +2,8 @@
 title: "No transcript data structure exists"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
+plan: "dev-docs/plans/done/transcript-data-structure.md"
 ---
 
 # No transcript data structure exists

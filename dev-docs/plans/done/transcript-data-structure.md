@@ -2,10 +2,12 @@
 title: "Implement transcript data structure"
 date: 2026-03-12
 author: agent
-issue: "dev-docs/issues/open/transcript-data-structure.md"
+issue: "dev-docs/issues/closed/transcript-data-structure.md"
 research: []
 designs:
   - "dev-docs/designs/approved/basic-repl-loop.md"
+completed: 2026-03-12
+realized_design: "dev-docs/designs/approved/transcript-data-structure.md"
 ---
 
 # Implement transcript data structure
@@ -141,21 +143,21 @@ basic usage.
 
 ## Tasks
 
-- [ ] Create `crates/clank-core/src/transcript.rs` with `Entry` enum and
-  `Transcript` struct as specified
-- [ ] Add `pub mod transcript;` and re-export `TranscriptEntry` and `Transcript`
-  from `crates/clank-core/src/lib.rs`; update crate-level doc example
-- [ ] Add unit tests for all `Transcript` methods in a `#[cfg(test)]` module
-  within `transcript.rs`
-- [ ] Update `crates/clank/src/repl.rs` to create a `Transcript` and record
-  `CommandInput` and empty `CommandOutput` entries in the REPL loop
-- [ ] Verify `cargo build` passes with no warnings
-- [ ] Verify `cargo build --target wasm32-wasip2` passes with no warnings
-- [ ] Verify `cargo fmt --check` passes
-- [ ] Verify `cargo clippy --workspace --all-targets -- -D warnings` passes
-- [ ] Verify `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings` passes
-- [ ] Verify `cargo test` passes (all existing tests + new transcript unit tests)
-- [ ] Verify `cargo test --doc --workspace` passes
+- [x] Create `crates/clank-core/src/transcript.rs` with `Entry` enum and `Transcript` struct as specified
+- [x] Add `pub mod transcript;` and re-export `TranscriptEntry` and `Transcript` from `crates/clank-core/src/lib.rs`; update crate-level doc example
+- [x] Add unit tests for all `Transcript` methods in a `[[test]]` target (`tests/transcript_tests.rs`) — 12 tests
+- [x] Update `crates/clank/src/repl.rs` to create a `Transcript` and record `CommandInput` and empty `CommandOutput` entries in the REPL loop
+- [x] Verify `cargo build` passes with no warnings
+- [x] Verify `cargo build --target wasm32-wasip2` passes with no warnings
+- [x] Verify `cargo fmt --check` passes
+- [x] Verify `cargo clippy --workspace --all-targets -- -D warnings` passes
+- [x] Verify `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings` passes
+- [x] Verify `cargo test` passes (all 38 tests: 12 transcript + 5 CLI args + 21 goldenfile)
+- [x] Verify `cargo test --doc --workspace` passes
+
+**Deviation:** Tests were moved from an inline `#[cfg(test)]` module in `transcript.rs` to a separate `[[test]]` target (`tests/transcript_tests.rs`). test-r's `#[test]` macro generates unsafe ctor glue incompatible with `#![forbid(unsafe_code)]` in `lib.rs`. This is now the established workspace pattern: production files keep `#![forbid(unsafe_code)]`; test targets use per-package `unsafe_code = "allow"`.
+
+**Note on compaction:** The `SummaryBlock` variant and `VecDeque` backing make the data structure fully capable of supporting compaction. A `compact(n, summary)` method (trim n + push_front SummaryBlock) will be added in the `context` builtin plan, where the AI call that generates the summary belongs.
 
 ## Acceptance Tests
 

@@ -465,6 +465,7 @@ dependencies = [
 name = "clank-core"
 version = "0.1.0"
 dependencies = [
+ "brush-core",
  "test-r",
  "thiserror 2.0.18",
 ]

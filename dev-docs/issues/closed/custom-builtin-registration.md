@@ -2,6 +2,8 @@
 title: "No infrastructure for registering clank-specific builtins"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
+plan: "dev-docs/plans/done/custom-builtin-registration.md"
 ---
 
 # No infrastructure for registering clank-specific builtins

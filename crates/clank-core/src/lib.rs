@@ -1,21 +1,35 @@
 //! Core shell internals for clank.sh.
 //!
-//! This crate will contain the process model, transcript, job control,
-//! builtin registry, and other shell-internal subsystems. It is currently
-//! a skeleton; implementation begins in subsequent plans.
+//! This crate provides foundational data structures and subsystems used
+//! across the clank.sh shell: the transcript, and (in future plans) the
+//! process model, builtin registry, and job control layer.
 //!
 //! # Examples
 //!
 //! ```rust
-//! // clank-core is a placeholder. This example will be expanded as
-//! // subsystems are implemented.
-//! let _ = clank_core::CRATE_NAME;
+//! use clank_core::transcript::{Entry, Transcript};
+//!
+//! let mut t = Transcript::new();
+//! t.push(Entry::CommandInput { text: "echo hello".into() });
+//! t.push(Entry::CommandOutput { text: "hello\n".into() });
+//! assert_eq!(t.len(), 2);
+//! assert!(t.token_count_approx() > 0);
+//! t.clear();
+//! assert!(t.is_empty());
 //! ```
 
 #![forbid(unsafe_code)]
 
-#[cfg(test)]
-test_r::enable!();
+pub mod builtins;
+pub mod transcript;
+
+pub use transcript::{Entry as TranscriptEntry, Transcript};
 
 /// The name of this crate, for use in diagnostics and version output.
 pub const CRATE_NAME: &str = env!("CARGO_PKG_NAME");
+
+/// The version of clank.sh.
+///
+/// Sourced from `CARGO_PKG_VERSION` at compile time. All clank crates are
+/// versioned in lockstep, so this reflects the shell version reported to users.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

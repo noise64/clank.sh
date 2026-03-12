@@ -15,6 +15,7 @@ use std::io::{self, BufRead, IsTerminal, Write};
 use anyhow::Context as _;
 use brush_builtins::{BuiltinSet, ShellBuilderExt as _};
 use brush_core::{Shell, ShellVariable, SourceInfo};
+use clank_core::transcript::{Entry, Transcript};
 
 /// Run the interactive REPL loop.
 ///
@@ -34,6 +35,7 @@ pub async fn run_repl() -> anyhow::Result<u8> {
 
     let mut shell = Shell::builder()
         .default_builtins(BuiltinSet::BashMode)
+        .builtins(clank_core::builtins::clank_builtins::<_>())
         .shell_name("clank".into())
         .interactive(interactive)
         .var("PS1", ShellVariable::new("clank$ "))
@@ -43,6 +45,11 @@ pub async fn run_repl() -> anyhow::Result<u8> {
         .context("failed to initialise shell")?;
 
     let source_info = SourceInfo::from("interactive");
+
+    // The transcript records all commands and their output for the session.
+    // It will be promoted to shell-owned state (accessible to builtins) when
+    // the builtin registration layer is in place.
+    let mut transcript = Transcript::new();
 
     let stdin = io::stdin();
     let mut reader = io::BufReader::new(stdin.lock());
@@ -75,10 +82,23 @@ pub async fn run_repl() -> anyhow::Result<u8> {
             continue;
         }
 
+        // Record the command input.
+        transcript.push(Entry::CommandInput {
+            text: trimmed.to_string(),
+        });
+
         let params = shell.default_exec_params();
         if let Err(err) = shell.run_string(trimmed, &source_info, &params).await {
             eprintln!("clank: {err}");
         }
+
+        // Record command output as empty for now — full output capture requires
+        // per-command stdout/stderr interception which brush-core does not yet
+        // expose. This will be filled in when the process model is in place.
+        // TODO: capture actual command output once brush-core exposes the hook.
+        transcript.push(Entry::CommandOutput {
+            text: String::new(),
+        });
     }
 
     shell.on_exit().await.context("error during shell exit")?;
