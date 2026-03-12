@@ -2,6 +2,8 @@
 title: "No Rust project structure exists"
 date: 2026-03-11
 author: agent
+closed: 2026-03-11
+plan: "dev-docs/plans/done/basic-project-structure.md"
 ---
 
 # No Rust project structure exists

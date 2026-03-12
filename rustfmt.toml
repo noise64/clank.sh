@@ -1,0 +1,4 @@
+# rustfmt configuration for clank.sh
+# Using stable defaults. This file exists explicitly to signal formatting intent
+# and to allow future stable options to be added without changing CI setup.
+edition = "2024"
