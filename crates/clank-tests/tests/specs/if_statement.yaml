@@ -1,0 +1,10 @@
+name: "if statement"
+description: "if/then/else/fi works when expressed on a single line"
+stdin: |
+  if [ 1 -eq 1 ]; then echo equal; else echo not_equal; fi
+  if [ 1 -eq 2 ]; then echo wrong; else echo correct; fi
+expected_stdout: |
+  equal
+  correct
+expected_stderr: ""
+expected_exit_code: 0

@@ -1,0 +1,12 @@
+name: "command substitution"
+description: "$(cmd) substitutes the output of a command"
+stdin: |
+  MSG=$(echo world)
+  echo hello $MSG
+expected_stdout: |
+  hello world
+expected_stderr: ""
+expected_exit_code: 0
+
+# Command substitution requires fork/exec on WASM which is not supported.
+skip: [wasm]

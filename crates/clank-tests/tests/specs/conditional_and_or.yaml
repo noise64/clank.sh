@@ -1,0 +1,13 @@
+name: "conditional and or"
+description: "&& and || short-circuit correctly"
+stdin: |
+  true && echo yes
+  false || echo fallback
+  false && echo skip
+  echo done
+expected_stdout: |
+  yes
+  fallback
+  done
+expected_stderr: ""
+expected_exit_code: 0

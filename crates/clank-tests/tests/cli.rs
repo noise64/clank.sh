@@ -39,9 +39,15 @@ struct CliSpec {
     /// Optional human-readable description.
     #[serde(default)]
     description: String,
-    /// Input fed to the shell's stdin.
+    /// Command-line arguments passed to the shell binary before any stdin.
+    /// Use this for flags like `--version` and `--help` that exit before the REPL.
+    #[serde(default)]
+    args: Vec<String>,
+    /// Input fed to the shell's stdin (may be empty for flag-only specs).
+    #[serde(default)]
     stdin: String,
     /// Default expected stdout (exact match).
+    #[serde(default)]
     expected_stdout: String,
     /// Default expected stderr (exact match; default empty).
     #[serde(default)]
@@ -75,6 +81,7 @@ struct TargetOverrides {
 struct ResolvedSpec {
     name: String,
     description: String,
+    args: Vec<String>,
     stdin: String,
     expected_stdout: String,
     expected_stderr: String,
@@ -99,6 +106,7 @@ impl CliSpec {
         ResolvedSpec {
             name: self.name.clone(),
             description: self.description.clone(),
+            args: self.args.clone(),
             stdin: self.stdin.clone(),
             expected_stdout: overrides
                 .expected_stdout
@@ -149,8 +157,7 @@ impl CliRunner for NativeRunner {
     fn run(&self, spec: &ResolvedSpec) -> (String, String, i32) {
         let binary = env!("CARGO_BIN_EXE_clank");
         let mut child = Command::new(binary)
-            .env("PS1", "")
-            .env("PS2", "")
+            .args(&spec.args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -200,11 +207,8 @@ impl CliRunner for WasmRunner {
         let wasm_binary = env!("CARGO_WASM_clank");
         let mut child = Command::new("wasmtime")
             .arg("run")
-            .arg("--env")
-            .arg("PS1=")
-            .arg("--env")
-            .arg("PS2=")
             .arg(wasm_binary)
+            .args(&spec.args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

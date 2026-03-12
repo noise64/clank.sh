@@ -11,6 +11,12 @@
 // boundary. Visibility is kept minimal by not re-exporting from `lib.rs`.
 pub mod repl;
 
+/// CLI argument parsing — native targets only.
+///
+/// The WASM entry point has no CLI arguments in the WASI 0.2 model.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cli;
+
 #[cfg(test)]
 mod tests {
     test_r::enable!();

@@ -455,6 +455,7 @@ dependencies = [
  "brush-core",
  "clank-core",
  "clank-http",
+ "clap",
  "test-r",
  "tokio",
  "wstd",

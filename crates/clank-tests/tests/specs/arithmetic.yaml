@@ -1,0 +1,12 @@
+name: "arithmetic expansion"
+description: "arithmetic expressions evaluate correctly"
+stdin: |
+  echo $((2 + 3))
+  echo $((10 * 4))
+  echo $((7 - 2))
+expected_stdout: |
+  5
+  40
+  5
+expected_stderr: ""
+expected_exit_code: 0

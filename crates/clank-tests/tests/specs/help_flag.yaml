@@ -1,0 +1,11 @@
+name: "help flag"
+description: "--help prints usage and exits 0"
+args:
+  - "--help"
+stdin: ""
+expected_stdout: "clank.sh \u2014 an AI-native shell\n\nUsage: clank\n\nOptions:\n  -h, --help     Print help\n  -V, --version  Print version\n"
+expected_stderr: ""
+expected_exit_code: 0
+
+# The WASM binary has no CLI argument support in the WASI 0.2 model.
+skip: [wasm]

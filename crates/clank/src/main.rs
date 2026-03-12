@@ -6,10 +6,16 @@
 
 #![forbid(unsafe_code)]
 
-/// Native entry point — runs the interactive REPL driven by tokio.
+/// Native entry point — parses CLI arguments, then runs the interactive REPL
+/// driven by tokio.
+///
+/// `--version` and `--help` are handled by `clap` before the REPL starts:
+/// they print to stdout and exit 0 without entering the REPL.
 #[cfg(not(target_arch = "wasm32"))]
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    use clap::Parser as _;
+    let _cli = clank::cli::Cli::parse();
     let exit_code = clank::repl::run_repl().await?;
     std::process::exit(i32::from(exit_code));
 }

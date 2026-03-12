@@ -2,10 +2,11 @@
 title: "Establish shell identity: prompt, version, --help"
 date: 2026-03-12
 author: agent
-issue: "dev-docs/issues/open/shell-identity-and-prompt.md"
+issue: "dev-docs/issues/closed/shell-identity-and-prompt.md"
 research: []
 designs:
   - "dev-docs/designs/approved/basic-repl-loop.md"
+completed: 2026-03-12
 ---
 
 # Establish shell identity: prompt, version, --help
@@ -136,21 +137,26 @@ the shell binary.
 
 ## Tasks
 
-- [ ] Add `clap = { version = "4", features = ["derive"] }` as a native-only
-  dependency in `crates/clank/Cargo.toml`
-- [ ] Create `crates/clank/src/cli.rs` with the `Cli` struct (native-only, `#[cfg]` not needed as it's only imported from the native `main`)
-- [ ] Update `crates/clank/src/lib.rs` to declare `pub mod cli` (native-only)
-- [ ] Update `crates/clank/src/repl.rs` to set `PS1` and `PS2` via `.var()`
-- [ ] Update `crates/clank/src/main.rs` native entry point to parse `Cli` before entering REPL
-- [ ] Add `args: Vec<String>` (default empty) to `CliSpec` and `ResolvedSpec` in `cli.rs`
-- [ ] Thread `args` through `NativeRunner::run` and `WasmRunner::run`
-- [ ] Create `crates/clank-tests/tests/specs/version_flag.yaml`
-- [ ] Verify `cargo build` passes with no warnings
-- [ ] Verify `cargo build --target wasm32-wasip2` passes with no warnings
-- [ ] Verify `cargo fmt --check` passes
-- [ ] Verify `cargo clippy --workspace --all-targets -- -D warnings` passes
-- [ ] Verify `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings` passes
-- [ ] Verify `cargo test` passes (all existing tests + new version_flag test)
+- [x] Add `clap = { version = "4", features = ["derive"] }` as a native-only dependency in `crates/clank/Cargo.toml`
+- [x] Create `crates/clank/src/cli.rs` with the `Cli` struct (native-only)
+- [x] Update `crates/clank/src/lib.rs` to declare `pub mod cli` (native-only)
+- [x] Update `crates/clank/src/repl.rs` to set `PS1` and `PS2` via `.var()`
+- [x] Update `crates/clank/src/main.rs` native entry point to parse `Cli` before entering REPL
+- [x] Add `args: Vec<String>` (default empty) to `CliSpec` and `ResolvedSpec` in `cli.rs`
+- [x] Thread `args` through `NativeRunner::run` and `WasmRunner::run`
+- [x] Create `crates/clank-tests/tests/specs/version_flag.yaml`
+- [x] Verify `cargo build` passes with no warnings
+- [x] Verify `cargo build --target wasm32-wasip2` passes with no warnings
+- [x] Verify `cargo fmt --check` passes
+- [x] Verify `cargo clippy --workspace --all-targets -- -D warnings` passes
+- [x] Verify `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings` passes
+- [x] Verify `cargo test` passes (all existing tests + new version_flag test)
+
+**Deviation:** Prompt suppression via `PS1=` env var in test runners failed because `.var()` in the shell builder sets variables in brush's internal store with higher priority than the environment. Fixed by detecting `io::stdin().is_terminal()` in `run_repl()` and suppressing both the `interactive` flag and prompt printing when stdin is not a TTY. This is correct Unix shell behaviour and removes the need for env var overrides in tests.
+
+**Additional work:** A `[[test]]` integration test target (`crates/clank/tests/cli_args.rs`) was added with 5 unit tests for the `Cli` struct. Required overriding the `clank` crate's lint config (cannot use `workspace = true` alongside test-r's `#[test]` macro and `unsafe_code = "forbid"`). Production source files retain `#![forbid(unsafe_code)]` at the file level.
+
+**Additional specs added** beyond the plan during the test expansion pass: `variable_expansion`, `arithmetic`, `conditional_and_or`, `if_statement`, `command_not_found`, `command_substitution`, `multiline_script`, `exit_zero`, `help_flag`.
 
 ## Acceptance Tests
 

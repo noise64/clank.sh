@@ -2,6 +2,8 @@
 title: "Shell has no identity: wrong prompt, no version, no --help"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
+plan: "dev-docs/plans/done/shell-identity-and-prompt.md"
 ---
 
 # Shell has no identity: wrong prompt, no version, no --help
