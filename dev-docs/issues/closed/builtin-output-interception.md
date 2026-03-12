@@ -2,6 +2,8 @@
 title: "No internal process trait: output capture is fragile, WASM subprocess crash unresolved"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
+plan: "dev-docs/plans/done/builtin-output-interception.md"
 ---
 
 # No internal process trait: output capture is fragile, WASM subprocess crash unresolved

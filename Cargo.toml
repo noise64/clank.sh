@@ -20,10 +20,15 @@ serde = { version = "1", features = ["derive"] }          # serialization/deseri
 serde_yaml = "0.9"                                        # YAML parsing for goldenfile specs (deprecated but stable)
 
 # Shell interpreter — both native and wasm32-wasip2 targets
-# Pinned to commit ff73ad4f (2026-03-09) which includes full WASI 0.2 support via sys/stubs.
-# Switch to a crates.io version when brush publishes a release that includes this.
-brush-core = { git = "https://github.com/reubeno/brush", rev = "ff73ad4f" }
-brush-builtins = { git = "https://github.com/reubeno/brush", rev = "ff73ad4f" }
+# Using the clank.sh fork of brush (https://github.com/noise64/brush), branch `clank`.
+# This fork carries [clank] patches not yet merged upstream. The clank branch is
+# rebased onto upstream main regularly; open upstream PRs for all [clank] commits.
+#
+# Current [clank] patches:
+#   - fix: guard PATH search functions on wasm32 to prevent split_paths panic
+#     (upstream PR: TODO)
+brush-core = { git = "https://github.com/noise64/brush", rev = "b5294496" }
+brush-builtins = { git = "https://github.com/noise64/brush", rev = "b5294496" }
 
 # Async runtime — native only (wasm32 uses wstd::runtime::block_on)
 tokio = { version = "1", features = ["full"] }  # async runtime for native target

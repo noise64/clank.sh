@@ -130,7 +130,7 @@ impl builtins::SimpleCommand for ContextCommand {
 // Subcommand implementations
 // ---------------------------------------------------------------------------
 
-#[allow(clippy::needless_pass_by_value)] // ExecutionContext consumed via stdout()/stderr() calls
+#[allow(clippy::needless_pass_by_value)] // ExecutionContext consumed via stdout() call
 fn cmd_show<SE: extensions::ShellExtensions>(
     context: commands::ExecutionContext<'_, SE>,
 ) -> Result<ExecutionResult, error::Error> {
@@ -238,7 +238,6 @@ fn cmd_summarize<SE: extensions::ShellExtensions>(
             writeln!(stdout, "  {summary_count} summary blocks")?;
         }
         // AI-powered summarization is deferred until `ask` is implemented.
-
         Ok(ExecutionResult::success())
     })
 }

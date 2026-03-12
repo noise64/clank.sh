@@ -2,6 +2,7 @@
 title: "WASM binary panics instead of showing an error for non-builtin commands"
 date: 2026-03-12
 author: agent
+closed: 2026-03-12
 ---
 
 # WASM binary panics instead of showing an error for non-builtin commands
@@ -60,28 +61,29 @@ PATH-searching code) in brush-core with `#[cfg(not(target_family = "wasm"))]`,
 returning `None` immediately on WASM — consistent with the existing
 `brush-core/src/sys/stubs/` philosophy.
 
-This requires an **upstream PR to brush**. Until that PR is merged and a new
-git rev is pinned, the options are:
+The fix is two lines in `brush-core/src/shell/fs.rs`:
 
-1. **Upstream PR** — add `#[cfg(not(target_family = "wasm"))]` to
-   `find_first_executable_in_path` in brush-core, return `None` on WASM.
-   Then update our `rev` pin to the new commit.
+```rust
+pub fn find_first_executable_in_path<S: AsRef<str>>(&self, candidate_name: S) -> Option<PathBuf> {
+    #[cfg(target_family = "wasm")]
+    { return None; }
+    // existing non-wasm implementation follows ...
+```
 
-2. **Local patch via `[patch.crates-io]` or `[patch."https://..."]`** in
-   `Cargo.toml` — maintain a minimal fork of brush until the upstream fix
-   is merged. Higher maintenance burden.
+clank.sh maintains a **fork of brush** for changes that are needed immediately
+and may not yet be accepted upstream. The fix will be applied to the fork and
+our `Cargo.toml` `rev` pin updated to point at the fork. A corresponding PR to
+`reubeno/brush` should also be opened so the fix can eventually be merged
+upstream, allowing us to drop back to the canonical repository.
 
-3. **Custom `ErrorFormatter` on `ShellExtensions`** — intercept the error
-   at the brush formatting level. Not possible because the panic occurs before
-   brush's error handling layer is reached.
-
-Option 1 is correct. The work involves:
-- Opening a PR to `reubeno/brush` with the `#[cfg]` guard
-- Updating our `rev` pin in `Cargo.toml` once the PR is merged
-- Enabling the `command_not_found` goldenfile spec on WASM (removing `skip: [wasm]`)
-- Updating `context_no_subcommand_wasm` to expect exit code 2 instead of 1
+See `dev-docs/issues/open/brush-fork.md` for fork maintenance policy.
 
 ## Scope
 
-This issue covers only the crash fix and the resulting test updates. It does
-not cover implementing external process spawning on WASM.
+This issue covers only the crash fix and the resulting test updates:
+- Apply `#[cfg(target_family = "wasm")]` guard to the brush fork
+- Update `rev` in `Cargo.toml` to point at the fork commit
+- Enable `command_not_found_wasm` goldenfile spec (remove `skip: [wasm]`)
+- Update `context_no_subcommand_wasm` to expect exit code 2 (not 1)
+
+This issue does not cover implementing external process spawning on WASM.

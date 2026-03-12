@@ -253,7 +253,7 @@ dependencies = [
 [[package]]
 name = "brush-builtins"
 version = "0.1.0"
-source = "git+https://github.com/reubeno/brush?rev=ff73ad4f#ff73ad4fe9ff54aec270060792c672de23f59af9"
+source = "git+https://github.com/noise64/brush?rev=b5294496#b52944960438a405001e99d8932ee73eed28c64a"
 dependencies = [
  "brush-core",
  "brush-parser",
@@ -277,7 +277,7 @@ dependencies = [
 [[package]]
 name = "brush-core"
 version = "0.4.0"
-source = "git+https://github.com/reubeno/brush?rev=ff73ad4f#ff73ad4fe9ff54aec270060792c672de23f59af9"
+source = "git+https://github.com/noise64/brush?rev=b5294496#b52944960438a405001e99d8932ee73eed28c64a"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -314,7 +314,7 @@ dependencies = [
 [[package]]
 name = "brush-parser"
 version = "0.3.0"
-source = "git+https://github.com/reubeno/brush?rev=ff73ad4f#ff73ad4fe9ff54aec270060792c672de23f59af9"
+source = "git+https://github.com/noise64/brush?rev=b5294496#b52944960438a405001e99d8932ee73eed28c64a"
 dependencies = [
  "bon",
  "cached",

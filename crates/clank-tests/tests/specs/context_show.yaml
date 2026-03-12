@@ -10,12 +10,3 @@ expected_stdout: |
   $ context show
 expected_stderr: ""
 expected_exit_code: 0
-
-targets:
-  # On wasm32-wasip2, stdout capture via OS pipe is not available.
-  # CommandOutput entries are empty, so show only prints the input lines.
-  wasm:
-    expected_stdout: |
-      hello
-      $ echo hello
-      $ context show

@@ -1,0 +1,11 @@
+name: "context clear erases captured output"
+description: "context clear removes captured output entries; context show after clear is empty"
+stdin: |
+  clank-version
+  context clear
+  context show
+expected_stdout: |
+  clank 0.1.0
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

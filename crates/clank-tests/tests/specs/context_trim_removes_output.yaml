@@ -1,0 +1,12 @@
+name: "context trim removes captured output entries"
+description: "trimming n entries removes input+output pairs from the front of the transcript"
+stdin: |
+  clank-version
+  context trim 2
+  context show
+expected_stdout: |
+  clank 0.1.0
+  $ context trim 2
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

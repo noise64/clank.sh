@@ -21,6 +21,7 @@
 #![forbid(unsafe_code)]
 
 pub mod builtins;
+pub mod stream;
 pub mod transcript;
 
 pub use transcript::{Entry as TranscriptEntry, Transcript};
