@@ -1,19 +1,20 @@
-//! Native interactive REPL for clank.sh.
+//! Interactive REPL for clank.sh.
 //!
-//! This module is compiled only on non-WASM targets. It provides a minimal
-//! read-eval-print loop backed by [`brush_core::Shell`]: reads a line from
-//! stdin, executes it, and loops until EOF or an `exit` command.
+//! Provides a minimal read-eval-print loop backed by [`brush_core::Shell`]:
+//! reads a line from stdin, executes it, and loops until EOF or `exit`.
+//!
+//! On native targets the REPL is driven by the tokio async runtime. On
+//! `wasm32-wasip2` it is driven by `wstd::runtime::block_on`. Both call
+//! this same async function — the runtime selection lives in `main.rs`.
 //!
 //! Readline history, tab completion, and syntax highlighting are out of scope
 //! for this initial implementation and will be added in a future plan.
-
-#![cfg(not(target_arch = "wasm32"))]
 
 use std::io::{self, BufRead, Write};
 
 use anyhow::Context as _;
 use brush_builtins::{BuiltinSet, ShellBuilderExt as _};
-use brush_core::Shell;
+use brush_core::{Shell, SourceInfo};
 
 /// Run the interactive REPL loop.
 ///
@@ -33,6 +34,8 @@ pub async fn run_repl() -> anyhow::Result<u8> {
         .build()
         .await
         .context("failed to initialise shell")?;
+
+    let source_info = SourceInfo::from("interactive");
 
     let stdin = io::stdin();
     let mut reader = io::BufReader::new(stdin.lock());
@@ -63,12 +66,12 @@ pub async fn run_repl() -> anyhow::Result<u8> {
         }
 
         let params = shell.default_exec_params();
-        if let Err(err) = shell.run_string(trimmed, &params).await {
+        if let Err(err) = shell.run_string(trimmed, &source_info, &params).await {
             eprintln!("clank: {err}");
         }
     }
 
     shell.on_exit().await.context("error during shell exit")?;
 
-    Ok(shell.last_result())
+    Ok(shell.last_exit_status())
 }

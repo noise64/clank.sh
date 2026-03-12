@@ -19,11 +19,13 @@ test-r-core = "6"                                         # test-r internals (Dy
 serde = { version = "1", features = ["derive"] }          # serialization/deserialization
 serde_yaml = "0.9"                                        # YAML parsing for goldenfile specs (deprecated but stable)
 
-# Shell interpreter — native only (unconditional Unix deps; no wasm32 support)
-brush-core = "0.4"      # embeddable bash-compatible shell interpreter
-brush-builtins = "0.1"  # standard builtin commands for brush-core
+# Shell interpreter — both native and wasm32-wasip2 targets
+# Pinned to commit ff73ad4f (2026-03-09) which includes full WASI 0.2 support via sys/stubs.
+# Switch to a crates.io version when brush publishes a release that includes this.
+brush-core = { git = "https://github.com/reubeno/brush", rev = "ff73ad4f" }
+brush-builtins = { git = "https://github.com/reubeno/brush", rev = "ff73ad4f" }
 
-# Async runtime — native only (wasm32 uses wstd)
+# Async runtime — native only (wasm32 uses wstd::runtime::block_on)
 tokio = { version = "1", features = ["full"] }  # async runtime for native target
 
 # HTTP — declared here for version pinning; consumed via target-specific deps in crates/clank-http

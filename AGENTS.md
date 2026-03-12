@@ -15,6 +15,23 @@ Two compile targets are supported:
 - `aarch64-apple-darwin` / `x86_64-unknown-linux-gnu` — native binary
 - `wasm32-wasip2` — Golem component
 
+### Required tools
+
+In addition to a stable Rust toolchain, the following tools must be installed locally:
+
+| Tool | Version | Purpose | Install |
+|---|---|---|---|
+| `wasmtime` | 42+ | Run and test `wasm32-wasip2` binaries | `curl https://wasmtime.dev/install.sh -sSf \| bash` |
+| `cargo-test-r` | latest | Test runner for the `test-r` framework | `cargo install cargo-test-r --locked` |
+
+`wasmtime` must be in `PATH`. Integration tests in `crates/clank-tests` that require wasmtime skip gracefully (rather than fail) when it is absent, but full test coverage requires it installed.
+
+`wasm32-wasip2` target support for Rust must be installed:
+
+```sh
+rustup target add wasm32-wasip2
+```
+
 ### Building
 
 ```sh
@@ -82,10 +99,10 @@ CI (GitHub Actions) runs on every push and pull request:
 
 1. `cargo fmt --check`
 2. `cargo clippy --workspace --all-targets -- -D warnings`
-3. `cargo test-r run --workspace`
-4. `cargo test --doc --workspace`
-5. `cargo build --target wasm32-wasip2`
-6. `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings`
+3. `cargo build --target wasm32-wasip2` — must precede tests so the WASM binary exists for wasmtime tests
+4. `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings`
+5. `cargo test-r run --workspace` — runs native and WASM goldenfile tests (wasmtime installed in CI)
+6. `cargo test --doc --workspace`
 
 All steps must pass on **stable** Rust. A nightly job may run as a non-blocking canary.
 
@@ -174,6 +191,8 @@ Do not use `#[cfg(target_os = "...")]` to distinguish between native and WASM ta
 - Unit tests are co-located with the code they test in `#[cfg(test)]` modules within `src/`.
 - Integration tests live in `tests/` at the crate root and test the public API only.
 - CLI integration tests in `crates/clank-tests` are driven by YAML goldenfile specs in `tests/specs/`. Add a new `.yaml` file to add a test — no Rust code changes required.
+- Each spec runs against all registered runners (`native`, `wasm`). Per-runner overrides live in the spec's `targets` map. Use `only` or `skip` to restrict runners where behaviour differs fundamentally (e.g. process spawning unavailable on WASM).
+- WASM tests run the `wasm32-wasip2` binary via `wasmtime`. Run `cargo build --target wasm32-wasip2` before running tests locally to ensure the binary exists. WASM tests skip gracefully when `wasmtime` is absent from PATH.
 - Test function names describe the scenario and expected outcome: `fn returns_error_on_empty_input()`, not `fn test1()`.
 - Use `#[should_panic(expected = "...")]` sparingly; prefer `Result`-returning tests with explicit `assert!(matches!(result, Err(...)))`.
 - Doc tests must compile and pass. Use `# use ...` lines for necessary imports rather than omitting them with `ignore`. Run doc tests separately with `cargo test --doc` (test-r does not support doctests).

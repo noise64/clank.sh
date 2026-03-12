@@ -14,14 +14,14 @@ workspace = true
 clank-core = { path = "../clank-core" }
 clank-http = { path = "../clank-http" }
 anyhow.workspace = true
+brush-core.workspace = true    # compiles on both native and wasm32-wasip2
+brush-builtins.workspace = true
 
 [dev-dependencies]
 test-r.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-brush-core.workspace = true
-brush-builtins.workspace = true
-tokio.workspace = true
+tokio.workspace = true  # async runtime for native; wasm32 uses wstd
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wstd.workspace = true
+wstd.workspace = true  # async entry-point executor for wasm32-wasip2
