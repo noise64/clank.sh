@@ -13,9 +13,16 @@ authors = ["John A. De Goes <john@degoes.net>"]
 thiserror = "2.0"  # used for typed errors in library crates
 anyhow = "1.0"     # used for context-rich errors in binary entry points
 
+# Shell interpreter — native only (unconditional Unix deps; no wasm32 support)
+brush-core = "0.4"      # embeddable bash-compatible shell interpreter
+brush-builtins = "0.1"  # standard builtin commands for brush-core
+
+# Async runtime — native only (wasm32 uses wstd)
+tokio = { version = "1", features = ["full"] }  # async runtime for native target
+
 # HTTP — declared here for version pinning; consumed via target-specific deps in crates/clank-http
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }  # native HTTP client
-wstd = "0.6"  # wasm32-wasip2 HTTP client
+wstd = "0.6"  # wasm32-wasip2 async runtime and HTTP client
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

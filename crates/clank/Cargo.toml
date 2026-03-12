@@ -14,3 +14,11 @@ workspace = true
 clank-core = { path = "../clank-core" }
 clank-http = { path = "../clank-http" }
 anyhow.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+brush-core.workspace = true
+brush-builtins.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wstd.workspace = true
