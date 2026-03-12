@@ -1,0 +1,8 @@
+name: "pipeline pipe"
+description: "echo piped through cat produces the same output"
+stdin: |
+  echo foo | cat
+expected_stdout: |
+  foo
+expected_stderr: ""
+expected_exit_code: 0

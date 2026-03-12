@@ -33,22 +33,25 @@ The workspace `Cargo.toml` defines a `[profile.release]` tuned for binary size o
 
 **Integration tests** live in `tests/` at the crate root.
 
-**Doc tests** are expected for public API items. Run separately from unit/integration tests (see nextest note below).
+**Doc tests** are expected for public API items. Run separately from unit/integration tests (`test-r` does not support doctests).
 
-The preferred test runner is **cargo-nextest**, which provides faster parallel execution and cleaner output:
+The preferred test runner is **cargo-test-r**, the native runner for the `test-r` framework used across the workspace:
 
 ```sh
-# Run all unit and integration tests
-cargo nextest run
+# Install cargo-test-r (once)
+cargo install cargo-test-r --locked
 
-# Run doc tests (nextest does not support doc tests; run separately)
+# Run all unit and integration tests
+cargo test-r run
+
+# Run doc tests (test-r does not support doc tests; run separately)
 cargo test --doc
 
 # Run tests for a specific crate
-cargo nextest run -p clank-core
+cargo test-r run -p clank-core
 
 # Run the full test suite as CI would
-cargo nextest run --workspace && cargo test --doc --workspace
+cargo test-r run --workspace && cargo test --doc --workspace
 ```
 
 `cargo test` remains valid and is always supported as a fallback.
@@ -79,7 +82,7 @@ CI (GitHub Actions) runs on every push and pull request:
 
 1. `cargo fmt --check`
 2. `cargo clippy --workspace --all-targets -- -D warnings`
-3. `cargo nextest run --workspace`
+3. `cargo test-r run --workspace`
 4. `cargo test --doc --workspace`
 5. `cargo build --target wasm32-wasip2`
 6. `cargo clippy --workspace --target wasm32-wasip2 -- -D warnings`
@@ -166,11 +169,14 @@ Do not use `#[cfg(target_os = "...")]` to distinguish between native and WASM ta
 
 ### Testing conventions
 
+- All crates use `test-r` as the test harness. Every `lib.rs`, `main.rs`, and `[[test]]` target file includes `#[cfg(test)] test_r::enable!();`. Every test target declares `harness = false` in `Cargo.toml`.
+- Use `use test_r::test;` in test modules to replace the built-in `#[test]` attribute.
 - Unit tests are co-located with the code they test in `#[cfg(test)]` modules within `src/`.
 - Integration tests live in `tests/` at the crate root and test the public API only.
+- CLI integration tests in `crates/clank-tests` are driven by YAML goldenfile specs in `tests/specs/`. Add a new `.yaml` file to add a test — no Rust code changes required.
 - Test function names describe the scenario and expected outcome: `fn returns_error_on_empty_input()`, not `fn test1()`.
 - Use `#[should_panic(expected = "...")]` sparingly; prefer `Result`-returning tests with explicit `assert!(matches!(result, Err(...)))`.
-- Doc tests must compile and pass. Use `# use ...` lines for necessary imports rather than omitting them with `ignore`.
+- Doc tests must compile and pass. Use `# use ...` lines for necessary imports rather than omitting them with `ignore`. Run doc tests separately with `cargo test --doc` (test-r does not support doctests).
 
 ### Module structure
 
@@ -232,9 +238,21 @@ Files are named in `kebab-case`. Plans and issues should use a short descriptive
 3. **Plan written** in `dev-docs/plans/proposed/`. Before writing, consult the developer on any significant design decisions and record their feedback in the plan. The plan references: originating issue, all research consulted, all relevant designs, feedback received on design decisions, and acceptance tests. The plan must include a `## Tasks` section with a checkbox list of concrete implementation steps.
 4. **Human approves plan** by moving it to `dev-docs/plans/approved/`. No implementation begins before this. If a proposed design was written in Step 2, the human approves or rejects it at this point before approving the plan. If the proposed design is rejected, the agent revises it based on human feedback and resubmits before the plan proceeds.
 5. **Implementation proceeds.** Checkboxes checked as tasks complete. Deviations from the plan noted inline as they occur. If implementation reveals the approved plan is incorrect or incomplete, stop and file a new issue rather than proceeding unilaterally.
-6. **Acceptance tests pass.** If only partially passing, continue implementation until all pass before proceeding. Once all pass, agent writes a complete realized design doc to `dev-docs/designs/proposed/`. Do not summarize the realized design for the human; it will be reviewed in full.
-7. **Human approves realized design** by moving it to `dev-docs/designs/approved/`. The realized design supersedes the approved design for future reference. When writing future plans, cite the realized design. If no realized design exists for an area, cite the most recent approved design. The original approved design remains as permanent record of intent.
+6. **Acceptance tests pass.** If only partially passing, continue implementation until all pass before proceeding. Once all pass, decide whether a realized design doc is warranted (see below). If yes, write it to `dev-docs/designs/proposed/`. Do not summarize the realized design for the human; it will be reviewed in full.
+7. **Human approves realized design** (if one was written) by moving it to `dev-docs/designs/approved/`. The realized design supersedes the approved design for future reference. When writing future plans, cite the realized design. If no realized design exists for an area, cite the most recent approved design. The original approved design remains as permanent record of intent.
 8. **Closeout:** plan moved to `dev-docs/plans/done/`. Issue moved to `dev-docs/issues/closed/`. Both are immutable from this point.
+
+### When to write a realized design
+
+A realized design is warranted when the implementation introduces or significantly changes a **system area** — a subsystem, API boundary, data format, or architectural decision that future plans will need to reference. Examples: a new crate, a public trait, a wire protocol, a storage schema.
+
+A realized design is **not** warranted for:
+- Pure refactors that do not change observable behaviour or public interfaces
+- Tooling and infrastructure changes (CI, test runner, build scripts, linting config)
+- Bug fixes with no design surface
+- Changes entirely internal to a single existing module
+
+When in doubt, skip the design and note the rationale in the plan's task list.
 
 ### Rules
 

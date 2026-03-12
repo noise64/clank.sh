@@ -1,0 +1,7 @@
+name: "exit code propagation"
+description: "exit N sets the process exit code to N"
+stdin: |
+  exit 42
+expected_stdout: ""
+expected_stderr: ""
+expected_exit_code: 42

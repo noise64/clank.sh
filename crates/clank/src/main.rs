@@ -1,19 +1,16 @@
-//! clank.sh — entry point.
+//! clank.sh — binary entry point.
 //!
-//! Dispatches to the native REPL on non-WASM targets. On `wasm32-wasip2` the
-//! interactive shell is not yet supported; the binary prints an informative
-//! message and exits with code 1.
+//! This file is intentionally thin. All logic lives in `clank` (the library
+//! target of this crate). The binary dispatches to the native REPL on
+//! non-WASM targets and prints an informative message on `wasm32-wasip2`.
 
 #![forbid(unsafe_code)]
-
-#[cfg(not(target_arch = "wasm32"))]
-mod repl;
 
 /// Native entry point — runs the interactive REPL.
 #[cfg(not(target_arch = "wasm32"))]
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let exit_code = repl::run_repl().await?;
+    let exit_code = clank::repl::run_repl().await?;
     std::process::exit(i32::from(exit_code));
 }
 

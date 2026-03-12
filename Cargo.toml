@@ -13,6 +13,12 @@ authors = ["John A. De Goes <john@degoes.net>"]
 thiserror = "2.0"  # used for typed errors in library crates
 anyhow = "1.0"     # used for context-rich errors in binary entry points
 
+# Testing
+test-r = "3"                                              # test framework replacing built-in harness
+test-r-core = "6"                                         # test-r internals (DynamicTestRegistration, TestProperties)
+serde = { version = "1", features = ["derive"] }          # serialization/deserialization
+serde_yaml = "0.9"                                        # YAML parsing for goldenfile specs (deprecated but stable)
+
 # Shell interpreter — native only (unconditional Unix deps; no wasm32 support)
 brush-core = "0.4"      # embeddable bash-compatible shell interpreter
 brush-builtins = "0.1"  # standard builtin commands for brush-core

@@ -25,8 +25,10 @@ jobs:
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@cargo-nextest
+      - name: Install cargo-test-r
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-test-r
 
       # Step 1 — formatting
       - name: cargo fmt --check
@@ -37,8 +39,8 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       # Step 3 — unit and integration tests
-      - name: cargo nextest run
-        run: cargo nextest run --workspace --no-tests=pass
+      - name: cargo test-r run
+        run: cargo test-r run --workspace
 
       # Step 4 — doc tests
       - name: cargo test --doc
@@ -71,8 +73,10 @@ jobs:
         with:
           key: nightly
 
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@cargo-nextest
+      - name: Install cargo-test-r
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-test-r
 
       - name: cargo build (native)
         run: cargo build
@@ -80,8 +84,8 @@ jobs:
       - name: cargo build (wasm32-wasip2)
         run: cargo build --target wasm32-wasip2
 
-      - name: cargo nextest run
-        run: cargo nextest run --workspace --no-tests=pass
+      - name: cargo test-r run
+        run: cargo test-r run --workspace
 
       - name: cargo test --doc
         run: cargo test --doc --workspace

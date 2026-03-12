@@ -21,6 +21,9 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+test_r::enable!();
+
 use std::{future::Future, pin::Pin};
 
 use thiserror::Error;

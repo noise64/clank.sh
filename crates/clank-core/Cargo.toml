@@ -12,3 +12,6 @@ workspace = true
 
 [dependencies]
 thiserror.workspace = true
+
+[dev-dependencies]
+test-r.workspace = true

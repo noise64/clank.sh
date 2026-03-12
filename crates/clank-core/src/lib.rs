@@ -14,5 +14,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+test_r::enable!();
+
 /// The name of this crate, for use in diagnostics and version output.
 pub const CRATE_NAME: &str = env!("CARGO_PKG_NAME");
