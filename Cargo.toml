@@ -1,0 +1,51 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.87.0"
+license = "Apache-2.0"
+authors = ["John A. De Goes <john@degoes.net>"]
+
+[workspace.dependencies]
+# Error handling
+thiserror = "2.0"  # used for typed errors in library crates
+anyhow = "1.0"     # used for context-rich errors in binary entry points
+
+# Testing
+test-r = "3"                                              # test framework replacing built-in harness
+test-r-core = "6"                                         # test-r internals (DynamicTestRegistration, TestProperties)
+serde = { version = "1", features = ["derive"] }          # serialization/deserialization
+serde_yaml = "0.9"                                        # YAML parsing for goldenfile specs (deprecated but stable)
+
+# Shell interpreter — both native and wasm32-wasip2 targets
+# Using the clank.sh fork of brush (https://github.com/noise64/brush), branch `clank`.
+# This fork carries [clank] patches not yet merged upstream. The clank branch is
+# rebased onto upstream main regularly; open upstream PRs for all [clank] commits.
+#
+# Current [clank] patches:
+#   - fix: guard PATH search functions on wasm32 to prevent split_paths panic
+#     (upstream PR: TODO)
+brush-core = { git = "https://github.com/noise64/brush", rev = "b5294496" }
+brush-builtins = { git = "https://github.com/noise64/brush", rev = "b5294496" }
+
+# Async runtime — native only (wasm32 uses wstd::runtime::block_on)
+tokio = { version = "1", features = ["full"] }  # async runtime for native target
+
+# HTTP — declared here for version pinning; consumed via target-specific deps in crates/clank-http
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }  # native HTTP client
+wstd = "0.6"  # wasm32-wasip2 async runtime and HTTP client
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+# Tuned for binary size on the wasm32-wasip2 target
+opt-level = "s"
+lto = true
+codegen-units = 1

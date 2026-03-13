@@ -1,0 +1,42 @@
+[package]
+name = "clank"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "clank.sh — an AI-native shell"
+
+# test-r's #[test] attribute macro generates ctor glue that contains unsafe code.
+# The workspace sets unsafe_code = "forbid", but that blocks test-r in test targets.
+# We reproduce the workspace lint config here with unsafe_code = "allow"; the
+# production source files retain #![forbid(unsafe_code)] at the file level.
+[lints.rust]
+unsafe_code = "allow"  # required: test-r #[test] macro generates unsafe ctor glue
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[dependencies]
+clank-core = { path = "../clank-core" }
+clank-http = { path = "../clank-http" }
+anyhow.workspace = true
+brush-core.workspace = true    # compiles on both native and wasm32-wasip2
+brush-builtins.workspace = true
+
+[[test]]
+name = "cli_args"
+harness = false
+# native-only: WASM binary has no CLI argument support
+# (test-r still compiles the target on all platforms; cfg gates the tests)
+
+[dev-dependencies]
+test-r.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio.workspace = true                                          # async runtime for native; wasm32 uses wstd
+clap = { version = "4", features = ["derive"] }                # CLI argument parsing for native entry point
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wstd.workspace = true  # async entry-point executor for wasm32-wasip2

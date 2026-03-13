@@ -1,0 +1,12 @@
+name: "context summarize"
+description: "context summarize prints a structural summary of the transcript"
+stdin: |
+  echo hello
+  context summarize
+expected_stdout: |
+  hello
+  Transcript: 3 entries (~10 tokens)
+    2 command inputs
+    1 command outputs
+expected_stderr: ""
+expected_exit_code: 0

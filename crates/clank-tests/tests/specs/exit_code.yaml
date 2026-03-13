@@ -1,0 +1,13 @@
+name: "exit code propagation"
+description: "exit N sets the process exit code to N"
+stdin: |
+  exit 42
+expected_stdout: ""
+expected_stderr: ""
+expected_exit_code: 42
+
+targets:
+  # WASI 0.2 maps all non-zero exit codes to 1 at the process boundary.
+  # This is a spec constraint of wasi:cli/exit@0.2, not a wasmtime limitation.
+  wasm:
+    expected_exit_code: 1

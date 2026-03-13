@@ -14,6 +14,49 @@ When running on Golem, clank.sh instances become fully durable agents. The trans
 
 ---
 
+## Development
+
+### Prerequisites
+
+| Tool | Version | Purpose | Install |
+|---|---|---|---|
+| Rust (stable) | MSRV in `Cargo.toml` | Compiler | [rustup.rs](https://rustup.rs) |
+| `wasm32-wasip2` target | — | WASM build target | `rustup target add wasm32-wasip2` |
+| `wasmtime` | 42+ | Run and test WASM binaries | `curl https://wasmtime.dev/install.sh -sSf \| bash` |
+| `cargo-test-r` | latest | Test runner for `test-r` | `cargo install cargo-test-r --locked` |
+
+### Building
+
+```sh
+cargo build                              # native
+cargo build --target wasm32-wasip2       # WASM component
+```
+
+### Testing
+
+```sh
+# Build the WASM binary first so wasmtime tests can find it
+cargo build --target wasm32-wasip2
+
+# Run all tests (native + WASM goldenfile tests via wasmtime)
+cargo-test-r run --workspace
+
+# Run doc tests (separate — test-r does not support doctests)
+cargo test --doc --workspace
+
+# Full CI-equivalent run
+cargo fmt --check && \
+cargo clippy --workspace --all-targets -- -D warnings && \
+cargo build --target wasm32-wasip2 && \
+cargo clippy --workspace --target wasm32-wasip2 -- -D warnings && \
+cargo-test-r run --workspace && \
+cargo test --doc --workspace
+```
+
+WASM integration tests run the `wasm32-wasip2` binary via `wasmtime` and skip gracefully when `wasmtime` is absent from PATH.
+
+---
+
 ## How It Works
 
 The shell's transcript is both the human's session history and the AI's context window. Every command typed, every output rendered to the terminal, every AI response is appended to a sliding window. When you invoke `ask`, the model receives that window — no curation step, no context-population phase, no synchronization problem. The window compacts automatically at the leading edge when it approaches the token budget: the oldest portion is summarized and replaced with a visible summary block, keeping the boundary between summarized and live history explicit. Inside Golem, the full uncompacted record is preserved in the component's oplog. Content piped directly into `ask` via stdin arrives as supplementary input alongside the transcript, on a separate channel — it was never rendered to the terminal and is not part of the shared window.

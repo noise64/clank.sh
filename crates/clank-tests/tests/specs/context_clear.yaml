@@ -1,0 +1,11 @@
+name: "context clear"
+description: "context clear discards all transcript entries; subsequent show starts fresh"
+stdin: |
+  echo hello
+  context clear
+  context show
+expected_stdout: |
+  hello
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

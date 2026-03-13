@@ -1,0 +1,12 @@
+name: "command not found"
+description: "unknown commands exit with code 127"
+stdin: |
+  __clank_no_such_command_xyz__
+expected_stdout: ""
+expected_stderr: "error: command not found: __clank_no_such_command_xyz__\n"
+expected_exit_code: 127
+
+targets:
+  # WASI 0.2 maps all non-zero exit codes to 1 at the process boundary.
+  wasm:
+    expected_exit_code: 1

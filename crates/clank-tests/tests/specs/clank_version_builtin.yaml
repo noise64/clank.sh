@@ -1,0 +1,8 @@
+name: "clank-version builtin"
+description: "clank-version builtin prints the shell version and exits 0"
+stdin: |
+  clank-version
+expected_stdout: |
+  clank 0.1.0
+expected_stderr: ""
+expected_exit_code: 0

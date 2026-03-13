@@ -1,0 +1,32 @@
+[package]
+name = "clank-tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Integration tests for clank.sh"
+publish = false
+
+# test-r's #[test_gen] macro expands ctor invocations that contain unsafe code,
+# so we cannot inherit workspace = true (which sets unsafe_code = "forbid").
+# We reproduce the workspace lint config here with unsafe_code set to "allow"
+# for this crate only.
+[lints.rust]
+unsafe_code = "allow"  # required: test-r's #[test_gen] macro generates unsafe ctor glue
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[[test]]
+name = "cli"
+harness = false
+
+[dev-dependencies]
+clank = { path = "../clank" }
+test-r.workspace = true
+test-r-core.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
+anyhow.workspace = true

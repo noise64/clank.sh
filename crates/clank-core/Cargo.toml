@@ -1,0 +1,29 @@
+[package]
+name = "clank-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Core shell internals for clank.sh"
+
+# test-r's #[test] attribute macro generates ctor glue containing unsafe code,
+# which is incompatible with the workspace unsafe_code = "forbid" lint.
+# Production source files retain #![forbid(unsafe_code)] at the file level.
+[lints.rust]
+unsafe_code = "allow"  # required: test-r #[test] macro generates unsafe ctor glue
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[[test]]
+name = "transcript_tests"
+harness = false
+
+[dependencies]
+thiserror.workspace = true
+brush-core.workspace = true  # used for builtin registration (SimpleCommand, Registration)
+
+[dev-dependencies]
+test-r.workspace = true

@@ -1,0 +1,9 @@
+name: "explicit exit zero"
+description: "exit 0 exits cleanly with code 0"
+stdin: |
+  echo before
+  exit 0
+expected_stdout: |
+  before
+expected_stderr: ""
+expected_exit_code: 0

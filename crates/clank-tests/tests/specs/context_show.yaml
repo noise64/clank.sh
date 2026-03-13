@@ -1,0 +1,12 @@
+name: "context show"
+description: "context show prints transcript entries with $ prefix for inputs and output for commands"
+stdin: |
+  echo hello
+  context show
+expected_stdout: |
+  hello
+  $ echo hello
+  hello
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

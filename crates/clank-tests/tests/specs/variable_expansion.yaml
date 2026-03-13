@@ -1,0 +1,9 @@
+name: "variable expansion"
+description: "shell variables can be assigned and expanded"
+stdin: |
+  X=hello
+  echo $X
+expected_stdout: |
+  hello
+expected_stderr: ""
+expected_exit_code: 0

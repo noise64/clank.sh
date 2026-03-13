@@ -1,0 +1,12 @@
+name: "multiline script"
+description: "multiple commands run in sequence with correct exit code"
+stdin: |
+  echo one
+  echo two
+  echo three
+expected_stdout: |
+  one
+  two
+  three
+expected_stderr: ""
+expected_exit_code: 0

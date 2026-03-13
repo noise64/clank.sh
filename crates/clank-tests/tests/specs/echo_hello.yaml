@@ -1,0 +1,8 @@
+name: "echo hello"
+description: "basic echo command produces expected output"
+stdin: |
+  echo hello
+expected_stdout: |
+  hello
+expected_stderr: ""
+expected_exit_code: 0

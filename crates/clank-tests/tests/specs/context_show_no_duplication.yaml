@@ -1,0 +1,20 @@
+name: "context show does not duplicate itself"
+description: "calling context show twice shows all entries including the first show's output"
+stdin: |
+  clank-version
+  context show
+  context show
+expected_stdout: |
+  clank 0.1.0
+  $ clank-version
+  clank 0.1.0
+  $ context show
+  $ clank-version
+  clank 0.1.0
+  $ context show
+  $ clank-version
+  clank 0.1.0
+  $ context show
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

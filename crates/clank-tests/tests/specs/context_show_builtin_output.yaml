@@ -1,0 +1,12 @@
+name: "context show captures builtin output"
+description: "clank builtin output is captured in the transcript and shown by context show"
+stdin: |
+  clank-version
+  context show
+expected_stdout: |
+  clank 0.1.0
+  $ clank-version
+  clank 0.1.0
+  $ context show
+expected_stderr: ""
+expected_exit_code: 0

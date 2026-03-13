@@ -1,0 +1,11 @@
+name: "version flag"
+description: "--version prints the version and exits 0"
+args:
+  - "--version"
+stdin: ""
+expected_stdout: "clank 0.1.0\n"
+expected_stderr: ""
+expected_exit_code: 0
+
+# The WASM binary has no CLI argument support in the WASI 0.2 model.
+skip: [wasm]
